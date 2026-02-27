@@ -1,0 +1,831 @@
+<!doctype html>
+
+<html class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>The Infinite 3D Wall - Premium Cinema</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#7f06f9",
+              "background-light": "#f7f5f8",
+              "background-dark": "#0a0612", // Deeper dark for cinema feel
+            },
+            fontFamily: {
+              display: ["Spline Sans", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Spline Sans", sans-serif;
+        background-color: #0a0612;
+        overflow: hidden;
+      }
+      .perspective-container {
+        perspective: 1500px;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .infinite-wall {
+        display: grid;
+        grid-template-columns: repeat(10, 300px);
+        grid-template-rows: repeat(5, 450px);
+        gap: 40px;
+        transform: rotateY(-25deg) rotateX(5deg) translateX(10%);
+        transform-style: preserve-3d;
+        width: max-content; /* Ensure container grows */
+      }
+      .movie-card {
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.5s ease;
+      }
+      .movie-card:hover {
+        transform: translateZ(50px) scale(1.05);
+        z-index: 50;
+      }
+      .hologram-projection {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) translateZ(80px);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.4s ease;
+        width: 320px;
+        background: rgba(127, 6, 249, 0.1);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(127, 6, 249, 0.3);
+        box-shadow: 0 0 30px rgba(127, 6, 249, 0.2);
+      }
+      .movie-card:hover .hologram-projection {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .scanline {
+        width: 100%;
+        height: 2px;
+        background: #7f06f9;
+        position: absolute;
+        opacity: 0.5;
+        box-shadow: 0 0 10px #7f06f9;
+        animation: scan 3s linear infinite;
+      }
+      @keyframes scan {
+        0% {
+          top: 0;
+        }
+        100% {
+          top: 100%;
+        }
+      }
+      .particle {
+        position: fixed;
+        background: #7f06f9;
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0.2;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark text-white font-display"
+  >
+    <!-- Top Navigation HUD -->
+    <header
+      class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-8 md:px-12 py-6 bg-gradient-to-b from-background-dark/90 to-transparent backdrop-blur-sm"
+    >
+      <div class="flex items-center gap-4">
+        <div
+          class="size-10 bg-primary rounded-lg flex items-center justify-center shadow-[0_0_20px_rgba(127,6,249,0.5)]"
+        >
+          <span class="material-symbols-outlined text-white text-3xl"
+            >all_inclusive</span
+          >
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tighter uppercase">
+          Infinite <span class="text-primary">3D</span>
+        </h1>
+      </div>
+      <nav
+        class="hidden md:flex items-center gap-8 text-sm font-medium tracking-widest uppercase opacity-80"
+      >
+        <a
+          href="index.html"
+          class="hover:text-primary transition-colors cursor-pointer hover:border-b-2 hover:border-primary/50 pb-1"
+          >Cinema</a
+        >
+        <a
+          href="collection.html"
+          class="text-primary cursor-pointer border-b-2 border-primary pb-1"
+          >Collections</a
+        >
+        <a
+          href="#"
+          class="hover:text-primary transition-colors cursor-pointer hover:border-b-2 hover:border-primary/50 pb-1"
+          >Premium</a
+        >
+      </nav>
+      <div class="flex items-center gap-4 border-l border-white/10 pl-8">
+        <button
+          class="size-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-all text-white"
+        >
+          <span class="material-symbols-outlined text-xl">search</span>
+        </button>
+        <div
+          class="size-10 rounded-full bg-cover bg-center ring-2 ring-primary/50 ring-offset-2 ring-offset-background-dark cursor-pointer hover:ring-primary transition-all"
+          style="
+            background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuBtWKKxc3LzDIdwdMRnNWiCaYfZ3ja437X3xgqAYBoQG3tb2jThNXFWLE1FqOU0P2s65Ay4Mn5P7AL1ltPePZlSi7R9k8WiV35qKxXu0QQYVejNyAJZn3CgAQVNF0_LuQ3Yv8utCUzsWnfWBXJg4iii5J4g31XenJ2DyoqV-vu_XSQQVG08wd_yUYSjbLHoyG3Tbmvl3r3_m4Gw3cN1IeevyI2_na3Lgu64FnmLifYl8Nv-liocDDO9O_JqvsZ_sBuZF4rcIqOXlg&quot;);
+          "
+        ></div>
+      </div>
+    </header>
+    <!-- 3D Perspective Canvas -->
+    <main class="perspective-container overflow-hidden">
+      <!-- Abstract Particles for atmosphere -->
+      <div
+        class="particle w-1 h-1 top-[20%] left-[10%]"
+        style="box-shadow: 0 0 15px #7f06f9"
+      ></div>
+      <div
+        class="particle w-2 h-2 top-[60%] left-[80%]"
+        style="box-shadow: 0 0 20px #7f06f9"
+      ></div>
+      <div
+        class="particle w-1 h-1 top-[40%] left-[40%]"
+        style="box-shadow: 0 0 10px #7f06f9"
+      ></div>
+      <div class="infinite-wall">
+        <!-- Row 1 -->
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl transition-all duration-700 ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-1000"
+              data-alt="Futuristic sci-fi city movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDv-RV-q586P9bUlHQ1SjvsJQrBtJYfX7xh-tKA0AfTklYSMKNxB_ELc2K_9VWiJ_xh7c1GTrBi8DmxW0bMNHetqlZCkqKPXNg40JMZn4LJc2Q_pGTDgYi0iXVVbJuPjYa2ooW64-qLW2xc95qMxCy6Nudr5DV2Kh8BVLv5EIMENVVgDVCENV90KB4wStN2Sx6x5nPmReuE507L5RhXJ9avspKeOw59p-SasbzRwcgSG1f48NnFkAhzQp_81KjA9JSKMuZZNWzFXg&quot;);
+              "
+            ></div>
+          </div>
+          <!-- Holographic Projection -->
+          <div class="hologram-projection p-6 rounded-xl">
+            <div class="scanline"></div>
+            <div class="relative z-10">
+              <span
+                class="text-[10px] font-bold tracking-[0.3em] text-primary uppercase mb-2 block"
+                >New Release</span
+              >
+              <h3
+                class="text-2xl font-bold leading-tight mb-2 uppercase italic"
+              >
+                Neo Genesis
+              </h3>
+              <div class="flex gap-3 mb-4 text-[10px] opacity-70">
+                <span>2024</span>
+                <span>SCI-FI</span>
+                <span class="text-primary font-bold">IMDB 8.9</span>
+              </div>
+              <p class="text-xs leading-relaxed opacity-80 mb-6">
+                In the year 2099, humanity rediscovers the ancient code of
+                existence beneath the ruins of Mars.
+              </p>
+              <div class="flex gap-2">
+                <button
+                  class="flex-1 bg-primary py-2 rounded-lg text-xs font-bold uppercase tracking-widest hover:brightness-110 transition-all"
+                >
+                  onclick="window.location.href='detail.html'" > Watch Now
+                </button>
+                <button
+                  class="px-3 bg-white/10 py-2 rounded-lg text-xs hover:bg-white/20 transition-all"
+                >
+                  <span class="material-symbols-outlined text-sm"
+                    >bookmark</span
+                  >
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl transition-all duration-700 ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-1000"
+              data-alt="Cyberpunk character portrait movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuC7lHwwA6T0rp02NTYuWfrgUaEq4LrjheX7u5WgXjTKnKbPj8428N3pScfYyFsmBoB2-PI0SHhQLoFDHJ3-wSOqn7xfCm-RsY0MRh0UBXusY6UYkWSJ55vjJQgPf-Ne2X2BQlTHhl9D7zKma0zSH6ezeA08F3RtQD21yoqrXqOEI_oEAIcNABDSUugmHpisyT7Sq1TvnVZP24viXAFdPyliE2rGyI-XCiS2c25y2IF8Ja64VmlCMO4Qb9ha1sdEC51qK6wOiimG4g&quot;);
+              "
+            ></div>
+          </div>
+          <div class="hologram-projection p-6 rounded-xl">
+            <div class="scanline"></div>
+            <h3 class="text-2xl font-bold leading-tight mb-2 uppercase">
+              Night Walker
+            </h3>
+            <p class="text-xs opacity-70 mb-6">
+              A lone drifter discovers a secret society living in the digital
+              shadows of Tokyo.
+            </p>
+            <button
+              class="w-full bg-primary py-2 rounded-lg text-xs font-bold uppercase"
+            >
+              onclick="window.location.href='detail.html'" > Begin Stream
+            </button>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl transition-all duration-700 ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0 transition-all duration-1000"
+              data-alt="Ethereal space nebula movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDQnpc33VPTBfWMcs6tVKP9bT0qZZYAl5bsJVlMr83AE7e0NjLR-4LlSCjZ57Q_Ezx8gu57mBUzm7N7C59C7Cmi9Z-_INLRZOZoBxQ5dfUuhbnWEUK9LR8bWlXcK1WaftIue12KrO5D97NPQ9maM7wNSIqpusJNRcJ93qPPY0egk3r3jceRYRmBPQ07pMne3iV40bKP9RxDiBK2gqrLlHE5emWBiK6v0UeO18ku222rD3kPVJX7iZdaI0oqZf02kvoKK2pc_WA7pg&quot;);
+              "
+            ></div>
+          </div>
+          <div class="hologram-projection p-6 rounded-xl">
+            <div class="scanline"></div>
+            <h3 class="text-2xl font-bold leading-tight mb-2 uppercase">
+              Deep Space
+            </h3>
+            <button
+              class="w-full bg-primary py-2 rounded-lg text-xs font-bold uppercase"
+            >
+              onclick="window.location.href='detail.html'" > Begin Stream
+            </button>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Abstract geometric art movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuBHurOgNl5VAqcM-NzMKCA2a6uo8K3_PP8zWaPk1QfpNvU_vFnoEv9Dc0fdr72Q1IxCLZPS__7mjOiofanp0PRBxwURHe6CCq4VmpnCE3ft2PKIt9-rvcZn7ApNxyGpmR9A6dlb76v4_UAvZaI8zcuovU0dmLzZGnmH9Yb8s13VOFJrgraV1cjHau9u8k7cBPW2lo2wIqwfyfjdfcBvQaMabRTPmHHvKe9G-AJ_1gcsBF0X8EE_e3lYonzbc09spNSfh5p-f3mkmQ&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <!-- Repeated components for "Infinite" effect -->
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Cinematic mountain landscape movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuA5zZPW5663wgzaYj7bAn_0ap2-UBMUKX16LoIO-cC-jaY5O7PKTfkXXXW2EN0IboUCIg3DFoUDFt5Hn9LE57WW4OpgotTu9yfVx4X7IgkCOIBNo72oYOIUxiyK3XZcb0iO5BFh9f96kOqCmLuWi9BBCSns-SZnn2-kg0-Ea6VMS8ItXx1UAqk3htkNn83V4BnbDfRklzVT8hJ6gC_wS8xCci1glF4JuMfoutTJJo1SDQsqWRWx8BVepZXi6lFkY32VbdKOqwrwhA&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <!-- Row 2 -->
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Oceanic blue waves movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDVHud99f19_ovXleWuU8j1vDZ5vGAthdgBhvEcJ857WZmv9MCbyFi0z_Qr79S-XcAfKJAwu0fryCEqevpVyRKO1m-iOSVaDXgarcaT08ZzbIFZxFvd4CGZUsM6Pit05CUxWnAr-3T7_VFLO7M5ThiUAl3lx9hVh5LDhTvTMFv0e668ZGSesVcSjZoFR5B_mk5HR9FCHy8G6S6coM2s5xipun_Xs-M_ZgQUi8vVpejxS7auqwJX04asKY5CnKwq_7W0AtGXACx6xA&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Desert sunset cinematic movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDAghXS2rtCFR6xEuruLUV_tAuFxtT9OpQnL-3nku7HovK1cweFEruQifMT0D_zFEQsMAmczQWzXx643hsDHnXfmRgy29Pa5K5nU_xkuCXUQnVjrZRLfrbX-fCqPXGT37l5Q4xC4uQxsw4H6KxhpS1T51700LRiWlEdcjsSBrggY6DqPBm7hNs5UIu6LbUN5nYps9qwTWACeT47Ke_gD6D5uLdrJksf9-NAvcIPtvLg8svGc-9sUBTOKOK1u5CZznoVA4I0BaEK5g&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Modern architecture movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCjTK4_QLJ8UjNxa8qtQVn-MNhjJOpPP91W4AjOuMDSHjZgiHxBKZLee-DsxASzJRJ5G5tDW_qh7yu8j05L6KbMl5fp90Zu_4biUIbl7fHU-98OHCZAmLMn9QL0RDQyokbx5jCuU4GDzgW-jnxMe-UVYepzoGqqtO41N2GNbJqldqTuV-wgCSUtPdAxOyGSvhzM3Gn3VuCJ15U-zRc4ERfy1ip7Pvxjr7A30kory_SvRGhO_EuaqZCANol7tpJusgr707hbfn0jqg&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Robotic arm manufacturing movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDogO_HU2jubnAqffNmQi95N2UgxkZtNAmuiaqoxpv0ho3mW2BK3vLZLMD8tHgp2SQYn1VCfhf2H5vRjaygkGwzsgJGweJ0dRe0xR9d5MF7ShDajfFE0JxcXNHVxsPxDdmhzif93d8YUiPZ8dM5ZERs8_mnOAy3KlAGmHjclhzRmTiNbiokENa6QkI2AIdJneJo-NFedkuE2hHnajJk3HuhkPvET3ARrb5C3CCJRHQTaEMM30afQvUNA1driafMP6VlZxiPO3c6rg&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Time travel portal movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDQv6LiZGJVmn-05T7oW0Q4F3ChAvNPTDmBlTGGVHREYNoKuIln3lzQ4YrG6OsSa4hD1qWmaZ8eHx5qowHlvzfrhvkxYUKCql9ZZels6vtBL94VLJo2WEAcDw9DcZEuQqWdgZGG0hNPDw-njlKsyR3pFnXnBY_DvGSKxvFJeTgqQjzuDlRPQKhy3AvS88cDbyx0gjZvcmbm88C7n1RrBkPJZkh3flu-GV-2CpYPLmn0eRCYmvnyf2tyC4BnY4NHCJdY6sOFc9yHbw&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <!-- Row 3 (partial) -->
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Virtual reality headset movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCH832CvunwLgNZPbsTM2pY7PO-CcOSqQzFYXfSl0Dv3jcakYQAUIziITxOCb5vJDhA3Ohw8XNYu0X-DoOBRx7y0Xtsf2weRREswkbgwSzvbsGsi26ZouG3-8s3sZ4IoV3m62gdGBviTgP0_9P-B41JGPDMjXAP0htw-3Y2LXZbz1q3Q15q1A9sdsm2zsZC54OgULxYWhKdD9ehCEBOin1xgMpwo3tl0iZBqhcMwVwBMB6wtY5sJLSe14unO4gNinaAq107nxgxRg&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Dystopian city street movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCnOrlqRdTiP-_2SiMLQ7R9a8IqdS9S6DsIW6JndrdO8ugxbllIsgEZvjaZS3rnsvDfr2xhev0N_RHbSolROF4AigVAGDjbM1feqSRctDLLSmsZmLCYYtdhug-SZY2yKcq9nCkFFvuH9xkqZruv2YCmFk8uKue0N8lv_nskalC7yP1x0PKZBoVl6PY5Pfrav4GY9jlpslfYMUvsaqV-wsnaeqPy4cC3zgF5Id4i9RL6YdhVkf1tCSdq9gJiFIrZDB4mqidL495GSQ&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Starship in orbit movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCn9EGy3KQe1FgAvja-MFgQvynLucsUZv7XgLknlKek8S5hC4Vwjhk3caDMhUr0RDOJHfBhNg1ot42zQEfe-Jr4nPUbVaoN9RqEZEKrL1n07tzyFDqAozQ4UHdlfgnpEHS2YFe4jdL9o95l8DofKY9_wMH3WqQBbWVBceZrMKBI8hPYU1OMtHI9mhUAXRO4lHmPXXqa5WGSm2hMzzR9snOGZgRcP4VUAqXpIT3DqHB5ZleeeTgLgGuJfO3GNhVTygUVkTOA0udbxw&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Digital human brain movie poster"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuC5rCGNKYXEnklzBF_-x_UonygaGT5pntBfSelR1Kh4pUJf0X6ZOExtnlcNrYTjKjf5PLhMCIx8YCGlzhz864aAFMvcDSqvZtxngAECWmhTaFf50LDkf5XAYLgkhr47INFc-PEBYsP_a_IsSZoJzPQAATbKgrjpQmIt4MD8vGgtH1mG7hWkWzPYQl_fq2W_KYhODT41FEntheoFKHJqcRlSxYSHMlPmPPC0apf-j_Vuoj1UiKAufy367Vwgx-yXnDo-e6sgFOv-sQ&quot;);
+              "
+            ></div>
+          </div>
+        </div>
+        <div class="movie-card group">
+          <div
+            class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50"
+          >
+            <div
+              class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0"
+              data-alt="Alien landscape sunset movie poster"
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuBF-4boo0MRFFuU7EZWKGEeMqF3GaxP09X7bVb88Y_f_S1GlMJrBUuaSo2oKQMNo9XTLY0YHcEHFAUn25Uh2dmh8PbYfgWZSFXRPa_qJ2WqEBQS5He09L0qc49rhaG15wJXLA8zf0xa8uYSHkdkoUUcak1tXBpfN3acN3ZwkQJZzCl1kyZHbjvQzfCebxJ3DCOhAKsK3AWiKdeD4hT5FD0mYp34h7_eWzVwc8ZaM-EJsNReQFVBWm4zpadvfjsfKPEdueF_Fouc2w&quot;);
+              "
+            ></div>
+          </div>
+        <!-- Additional Rows for Scrolling -->
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDv-RV-q586P9bUlHQ1SjvsJQrBtJYfX7xh-tKA0AfTklYSMKNxB_ELc2K_9VWiJ_xh7c1GTrBi8DmxW0bMNHetqlZCkqKPXNg40JMZn4LJc2Q_pGTDgYi0iXVVbJuPjYa2ooW64-qLW2xc95pMxCy6Nudr5DV2Kh8BVLv5EIMENVVgDVCENV90KB4wStN2Sx6x5nPmReuE507L5RhXJ9avspKeOw59p-SasbzRwcgSG1f48NnFkAhzQp_81KjA9JSKMuZZNWzFXg');"></div>
+           </div>
+           <div class="hologram-projection p-6 rounded-xl">
+             <div class="scanline"></div>
+             <h3 class="text-2xl font-bold leading-tight mb-2 uppercase">Neo Genesis II</h3>
+             <button onclick="window.location.href='detail.html'" class="w-full bg-primary py-2 rounded-lg text-xs font-bold uppercase">Begin Stream</button>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7lHwwA6T0rp02NTYuWfrgUaEq4LrjheX7u5WgXjTKnKbPj8428N3pScfYyFsmBoB2-PI0SHhQLoFDHJ3-wSOqn7xfCm-RsY0MRh0UBXusY6UYkWSJ55vjJQgPf-Ne2X2BQlTHhl9D7zKma0zSH6ezeA08F3RtQD21yoqrXqOEI_oEAIcNABDSUugmHpisyT7Sq1TvnVZP24viXAFdPyliE2rGyI-XCiS2c25y2IF8Ja64VmlCMO4Qb9ha1sdEC51qK6wOiimG4g');"></div>
+           </div>
+           <div class="hologram-projection p-6 rounded-xl">
+             <div class="scanline"></div>
+             <h3 class="text-2xl font-bold leading-tight mb-2 uppercase">Night Walker: Origins</h3>
+             <button onclick="window.location.href='detail.html'" class="w-full bg-primary py-2 rounded-lg text-xs font-bold uppercase">Begin Stream</button>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDQnpc33VPTBfWMcs6tVKP9bT0qZZYAl5bsJVlMr83AE7e0NjLR-4LlSCjZ57Q_Ezx8gu57mBUzm7N7C59C7Cmi9Z-_INLRZOZoBxQ5dfUuhbnWEUK9LR8bWlXcK1WaftIue12KrO5D97NPQ9maM7wNSIqpusJNRcJ93qPPY0egk3r3jceRYRmBPQ07pMne3iV40bKP9RxDiBK2gqrLlHE5emWBiK6v0UeO18ku222rD3kPVJX7iZdaI0oqZf02kvoKK2pc_WA7pg');"></div>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBHurOgNl5VAqcM-NzMKCA2a6uo8K3_PP8zWaPk1QfpNvU_vFnoEv9Dc0fdr72Q1IxCLZPS__7mjOiofanp0PRBxwURHe6CCq4VmpnCE3ft2PKIt9-rvcZn7ApNxyGpmR9A6dlb76v4_UAvZaI8zcuovU0dmLzZGnmH9Yb8s13VOFJrgraV1cjHau9u8k7cBPW2lo2wIqwfyfjdfcBvQaMabRTPmHHvKe9G-AJ_1gcsBF0X8EE_e3lYonzbc09spNSfh5p-f3mkmQ');"></div>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA5zZPW5663wgzaYj7bAn_0ap2-UBMUKX16LoIO-cC-jaY5O7PKTfkXXXW2EN0IboUCIg3DFoUDFt5Hn9LE57WW4OpgotTu9yfVx4X7IgkCOIBNo72oYOIUxiyK3XZcb0iO5BFh9f96kOqCmLuWi9BBCSns-SZnn2-kg0-Ea6VMS8ItXx1UAqk3htkNn83V4BnbDfRklzVT8hJ6gC_wS8xCci1glF4JuMfoutTJJo1SDQsqWRWx8BVepZXi6lFkY32VbdKOqwrwhA');"></div>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDVHud99f19_ovXleWuU8j1vDZ5vGAthdgBhvEcJ857WZmv9MCbyFi0z_Qr79S-XcAfKJAwu0fryCEqevpVyRKO1m-iOSVaDXgarcaT08ZzbIFZxFvd4CGZUsM6Pit05CUxWnAr-3T7_VFLO7M5ThiUAl3lx9hVh5LDhTvTMFv0e668ZGSesVcSjZoFR5B_mk5HR9FCHy8G6S6coM2s5xipun_Xs-M_ZgQUi8vVpejxS7auqwJX04asKY5CnKwq_7W0AtGXACx6xA');"></div>
+           </div>
+        </div>
+                 <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDAghXS2rtCFR6xEuruLUV_tAuFxtT9OpQnL-3nku7HovK1cweFEruQifMT0D_zFEQsMAmczQWzXx643hsDHnXfmRgy29Pa5K5nU_xkuCXUQnVjrZRLfrbX-fCqPXGT37l5Q4xC4uQxsw4H6KxhpS1T51700LRiWlEdcjsSBrggY6D1PBm7hNs5UIu6LbUN5nYps9qwTWACeT47Ke_gD6D5uLdrJksf9-NAvcIPtvLg8svGc-9sUBTOKOK1u5CZznoVA4I0BaEK5g');"></div>
+           </div>
+        </div>
+                 <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCjTK4_QLJ8UjNxa8qtQVn-MNhjJOpPP91W4AjOuMDSHjZgiHxBKZLee-DsxASzJRJ5G5tDW_qh7yu8j05L6KbMl5fp90Zu_4biUIbl7fHU-98OHCZAmLMn9QL0RDQyokbx5jCuU4GDzgW-jnxMe-UVYepzoGqqtO41N2GNbJqldqTuV-wgCSUtPdAxOyGSvhzM3Gn3VuCJ15U-zRc4ERfy1ip7Pvxjr7A30kory_SvRGhO_EuaqZCANol7tpJusgr707hbfn0jqg');"></div>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDogO_HU2jubnAqffNmQi95N2UgxkZtNAmuiaqoxpv0ho3mW2BK3vLZLMD8tHgp2SQYn1VCfhf2H5vRjaygkGwzsgJGweJ0dRe0xR9d5MF7ShDajfFE0JxcXNHVxsPxDdmhzif93d8YUiPZ8dM5ZERs8_mnOAy3KlAGmHjclhzRmTiNbiokENa6QkI2AIdJneJo-NFedkuE2hHnajJk3HuhkPvET3ARrb5C3CCJRHQTaEMM30afQvUNA1driafMP6VlZxiPO3c6rg');"></div>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDQv6LiZGJVmn-05T7oW0Q4F3ChAvNPTDmBlTGGVHREYNoKuIln3lzQ4YrG6OsSa4hD1qWmaZ8eHx5qowHlvzfrhvkxYUKCql9ZZels6vtBL94VLJo2WEAcDw9DcZEuQqWdgZGG0hNPDw-njlKsyR3pFnXnBY_DvGSKxvFJeTgqQjzuDlRPQKhy3AvS88cDbyx0gjZvcmbm88C7n1RrBkPJZkh3flu-GV-2CpYPLmn0eRCYmvnyf2tyC4BnY4NHCJdY6sOFc9yHbw');"></div>
+           </div>
+        </div>
+        </div>
+        <!-- Huge Block of Cards for Infinite Feel -->
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDv-RV-q586P9bUlHQ1SjvsJQrBtJYfX7xh-tKA0AfTklYSMKNxB_ELc2K_9VWiJ_xh7c1GTrBi8DmxW0bMNHetqlZCkqKPXNg40JMZn4LJc2Q_pGTDgYi0iXVVbJuPjYa2ooW64-qLW2xc95qMxCy6Nudr5DV2Kh8BVLv5EIMENVVgDVCENV90KB4wStN2Sx6x5nPmReuE507L5RhXJ9avspKeOw59p-SasbzRwcgSG1f48NnFkAhzQp_81KjA9JSKMuZZNWzFXg');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7lHwwA6T0rp02NTYuWfrgUaEq4LrjheX7u5WgXjTKnKbPj8428N3pScfYyFsmBoB2-PI0SHhQLoFDHJ3-wSOqn7xfCm-RsY0MRh0UBXusY6UYkWSJ55vjJQgPf-Ne2X2BQlTHhl9D7zKma0zSH6ezeA08F3RtQD21yoqrXqOEI_oEAIcNABDSUugmHpisyT7Sq1TvnVZP24viXAFdPyliE2rGyI-XCiS2c25y2IF8Ja64VmlCMO4Qb9ha1sdEC51qK6wOiimG4g');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDQnpc33VPTBfWMcs6tVKP9bT0qZZYAl5bsJVlMr83AE7e0NjLR-4LlSCjZ57Q_Ezx8gu57mBUzm7N7C59C7Cmi9Z-_INLRZOZoBxQ5dfUuhbnWEUK9LR8bWlXcK1WaftIue12KrO5D97NPQ9maM7wNSIqpusJNRcJ93qPPY0egk3r3jceRYRmBPQ07pMne3iV40bKP9RxDiBK2gqrLlHE5emWBiK6v0UeO18ku222rD3kPVJX7iZdaI0oqZf02kvoKK2pc_WA7pg');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBHurOgNl5VAqcM-NzMKCA2a6uo8K3_PP8zWaPk1QfpNvU_vFnoEv9Dc0fdr72Q1IxCLZPS__7mjOiofanp0PRBxwURHe6CCq4VmpnCE3ft2PKIt9-rvcZn7ApNxyGpmR9A6dlb76v4_UAvZaI8zcuovU0dmLzZGnmH9Yb8s13VOFJrgraV1cjHau9u8k7cBPW2lo2wIqwfyfjdfcBvQaMabRTPmHHvKe9G-AJ_1gcsBF0X8EE_e3lYonzbc09spNSfh5p-f3mkmQ');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA5zZPW5663wgzaYj7bAn_0ap2-UBMUKX16LoIO-cC-jaY5O7PKTfkXXXW2EN0IboUCIg3DFoUDFt5Hn9LE57WW4OpgotTu9yfVx4X7IgkCOIBNo72oYOIUxiyK3XZcb0iO5BFh9f96kOqCmLuWi9BBCSns-SZnn2-kg0-Ea6VMS8ItXx1UAqk3htkNn83V4BnbDfRklzVT8hJ6gC_wS8xCci1glF4JuMfoutTJJo1SDQsqWRWx8BVepZXi6lFkY32VbdKOqwrwhA');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDVHud99f19_ovXleWuU8j1vDZ5vGAthdgBhvEcJ857WZmv9MCbyFi0z_Qr79S-XcAfKJAwu0fryCEqevpVyRKO1m-iOSVaDXgarcaT08ZzbIFZxFvd4CGZUsM6Pit05CUxWnAr-3T7_VFLO7M5ThiUAl3lx9hVh5LDhTvTMFv0e668ZGSesVcSjZoFR5B_mk5HR9FCHy8G6S6coM2s5xipun_Xs-M_ZgQUi8vVpejxS7auqwJX04asKY5CnKwq_7W0AtGXACx6xA');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDAghXS2rtCFR6xEuruLUV_tAuFxtT9OpQnL-3nku7HovK1cweFEruQifMT0D_zFEQsMAmczQWzXx643hsDHnXfmRgy29Pa5K5nU_xkuCXUQnVjrZRLfrbX-fCqPXGT37l5Q4xC4uQxsw4H6KxhpS1T51700LRiWlEdcjsSBrggY6D1PBm7hNs5UIu6LbUN5nYps9qwTWACeT47Ke_gD6D5uLdrJksf9-NAvcIPtvLg8svGc-9sUBTOKOK1u5CZznoVA4I0BaEK5g');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCjTK4_QLJ8UjNxa8qtQVn-MNhjJOpPP91W4AjOuMDSHjZgiHxBKZLee-DsxASzJRJ5G5tDW_qh7yu8j05L6KbMl5fp90Zu_4biUIbl7fHU-98OHCZAmLMn9QL0RDQyokbx5jCuU4GDzgW-jnxMe-UVYepzoGqqtO41N2GNbJqldqTuV-wgCSUtPdAxOyGSvhzM3Gn3VuCJ15U-zRc4ERfy1ip7Pvxjr7A30kory_SvRGhO_EuaqZCANol7tpJusgr707hbfn0jqg');"></div>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDogO_HU2jubnAqffNmQi95N2UgxkZtNAmuiaqoxpv0ho3mW2BK3vLZLMD8tHgp2SQYn1VCfhf2H5vRjaygkGwzsgJGweJ0dRe0xR9d5MF7ShDajfFE0JxcXNHVxsPxDdmhzif93d8YUiPZ8dM5ZERs8_mnOAy3KlAGmHjclhzRmTiNbiokENa6QkI2AIdJneJo-NFedkuE2hHnajJk3HuhkPvET3ARrb5C3CCJRHQTaEMM30afQvUNA1driafMP6VlZxiPO3c6rg');"></div>
+           </div>
+        </div>
+        <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDQv6LiZGJVmn-05T7oW0Q4F3ChAvNPTDmBlTGGVHREYNoKuIln3lzQ4YrG6OsSa4hD1qWmaZ8eHx5qowHlvzfrhvkxYUKCql9ZZels6vtBL94VLJo2WEAcDw9DcZEuQqWdgZGG0hNPDw-njlKsyR3pFnXnBY_DvGSKxvFJeTgqQjzuDlRPQKhy3AvS88cDbyx0gjZvcmbm88C7n1RrBkPJZkh3flu-GV-2CpYPLmn0eRCYmvnyf2tyC4BnY4NHCJdY6sOFc9yHbw');"></div>
+           </div>
+        </div>
+        <!-- And Another Set for good measure -->
+                 <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDv-RV-q586P9bUlHQ1SjvsJQrBtJYfX7xh-tKA0AfTklYSMKNxB_ELc2K_9VWiJ_xh7c1GTrBi8DmxW0bMNHetqlZCkqKPXNg40JMZn4LJc2Q_pGTDgYi0iXVVbJuPjYa2ooW64-qLW2xc95pMxCy6Nudr5DV2Kh8BVLv5EIMENVVgDVCENV90KB4wStN2Sx6x5nPmReuE507L5RhXJ9avspKeOw59p-SasbzRwcgSG1f48NnFkAhzQp_81KjA9JSKMuZZNWzFXg');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC7lHwwA6T0rp02NTYuWfrgUaEq4LrjheX7u5WgXjTKnKbPj8428N3pScfYyFsmBoB2-PI0SHhQLoFDHJ3-wSOqn7xfCm-RsY0MRh0UBXusY6UYkWSJ55vjJQgPf-Ne2X2BQlTHhl9D7zKma0zSH6ezeA08F3RtQD21yoqrXqOEI_oEAIcNABDSUugmHpisyT7Sq1TvnVZP24viXAFdPyliE2rGyI-XCiS2c25y2IF8Ja64VmlCMO4Qb9ha1sdEC51qK6wOiimG4g');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDQnpc33VPTBfWMcs6tVKP9bT0qZZYAl5bsJVlMr83AE7e0NjLR-4LlSCjZ57Q_Ezx8gu57mBUzm7N7C59C7Cmi9Z-_INLRZOZoBxQ5dfUuhbnWEUK9LR8bWlXcK1WaftIue12KrO5D97NPQ9maM7wNSIqpusJNRcJ93qPPY0egk3r3jceRYRmBPQ07pMne3iV40bKP9RxDiBK2gqrLlHE5emWBiK6v0UeO18ku222rD3kPVJX7iZdaI0oqZf02kvoKK2pc_WA7pg');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBHurOgNl5VAqcM-NzMKCA2a6uo8K3_PP8zWaPk1QfpNvU_vFnoEv9Dc0fdr72Q1IxCLZPS__7mjOiofanp0PRBxwURHe6CCq4VmpnCE3ft2PKIt9-rvcZn7ApNxyGpmR9A6dlb76v4_UAvZaI8zcuovU0dmLzZGnmH9Yb8s13VOFJrgraV1cjHau9u8k7cBPW2lo2wIqwfyfjdfcBvQaMabRTPmHHvKe9G-AJ_1gcsBF0X8EE_e3lYonzbc09spNSfh5p-f3mkmQ');"></div>
+           </div>
+        </div>
+         <div class="movie-card group">
+           <div class="w-full h-full rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 group-hover:ring-primary/50">
+            <div class="w-full h-full bg-cover bg-center grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA5zZPW5663wgzaYj7bAn_0ap2-UBMUKX16LoIO-cC-jaY5O7PKTfkXXXW2EN0IboUCIg3DFoUDFt5Hn9LE57WW4OpgotTu9yfVx4X7IgkCOIBNo72oYOIUxiyK3XZcb0iO5BFh9f96kOqCmLuWi9BBCSns-SZnn2-kg0-Ea6VMS8ItXx1UAqk3htkNn83V4BnbDfRklzVT8hJ6gC_wS8xCci1glF4JuMfoutTJJo1SDQsqWRWx8BVepZXi6lFkY32VbdKOqwrwhA');"></div>
+           </div>
+        </div>
+      </div>
+    </main>
+    <!-- Bottom HUD Controls -->
+    <footer
+      class="fixed bottom-0 left-0 w-full z-50 p-12 flex justify-between items-end pointer-events-none"
+    >
+      <div class="flex flex-col gap-4 pointer-events-auto">
+        <div
+          class="flex items-center gap-4 bg-white/5 backdrop-blur-md px-6 py-3 rounded-full border border-white/10"
+        >
+          <span
+            class="text-[10px] font-bold tracking-widest uppercase opacity-50"
+            >Filter Wall:</span
+          >
+          <button
+            class="filter-btn text-xs font-bold uppercase text-primary transition-all hover:text-primary"
+            data-filter="all"
+          >
+            All Films
+          </button>
+          <span class="size-1 bg-white/20 rounded-full"></span>
+          <button
+            class="filter-btn text-xs font-bold uppercase opacity-60 hover:opacity-100 hover:text-primary transition-all"
+            data-filter="series"
+          >
+            Series
+          </button>
+          <span class="size-1 bg-white/20 rounded-full"></span>
+          <button
+            class="filter-btn text-xs font-bold uppercase opacity-60 hover:opacity-100 hover:text-primary transition-all"
+            data-filter="originals"
+          >
+            Originals
+          </button>
+        </div>
+        <p class="text-[10px] opacity-40 uppercase tracking-[0.4em] ml-6">
+          Slide mouse to explore the infinite
+        </p>
+      </div>
+      <div class="flex flex-col gap-6 pointer-events-auto items-end">
+        <div class="flex flex-col gap-3">
+          <button
+            class="size-12 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center text-primary hover:bg-primary transition-all hover:text-white shadow-[0_0_15px_rgba(127,6,249,0.2)]"
+          >
+            <span class="material-symbols-outlined">filter_list</span>
+          </button>
+          <button
+            class="size-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-white/10 transition-all"
+          >
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+        </div>
+        <!-- Dynamic Scroll Indicator -->
+        <div class="w-48 h-1 bg-white/10 rounded-full overflow-hidden relative">
+          <div
+            class="absolute top-0 left-0 h-full w-1/3 bg-primary shadow-[0_0_10px_#7f06f9]"
+          ></div>
+        </div>
+      </div>
+    </footer>
+    <!-- Interactive Layer (Instructional Overlay) -->
+    <div
+      class="fixed inset-0 pointer-events-none flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-1000"
+    >
+      <div class="text-center">
+        <span
+          class="material-symbols-outlined text-primary text-6xl animate-pulse"
+          >mouse</span
+        >
+        <p class="text-xs tracking-[0.5em] uppercase mt-4 font-light">
+          Interactive 3D Grid
+        </p>
+      </div>
+    </div>
+    <!-- Scroll Interaction Script -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const wall = document.querySelector(".infinite-wall");
+        const container = document.querySelector(".perspective-container");
+        // State for scrolling
+        let currentScrollY = 0;
+        let targetScrollY = 0;
+        let currentScrollX = 0;
+        let targetScrollX = 0;
+        
+        const ease = 0.05;
+
+        // Wheel event: Support 2D scrolling (Touchpads often give deltaX)
+        window.addEventListener("wheel", (e) => {
+          // If shift key held or standard horizontal scroll
+          if (e.shiftKey) {
+             targetScrollX += e.deltaY * 0.5;
+          } else {
+             targetScrollY += e.deltaY * 0.5;
+             targetScrollX += e.deltaX * 0.5;
+          }
+        });
+
+        // Touch events for mobile (2D)
+        // Mouse Drag events for Desktop
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+
+        window.addEventListener("mousedown", (e) => {
+          isDragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          container.style.cursor = "grabbing";
+        });
+
+        window.addEventListener("mouseup", () => {
+          isDragging = false;
+          container.style.cursor = "default";
+        });
+
+        window.addEventListener("mouseleave", () => {
+          isDragging = false;
+          container.style.cursor = "default";
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          if (!isDragging) return;
+          e.preventDefault();
+          const x = e.clientX;
+          const y = e.clientY;
+          
+          const diffX = startX - x;
+          const diffY = startY - y;
+          
+          targetScrollX += diffX * 2;
+          targetScrollY += diffY * 2;
+          
+          startX = x;
+          startY = y;
+        });
+
+        // Touch events for mobile
+        let touchStartX = 0;
+        let touchStartY = 0;
+        
+        window.addEventListener("touchstart", (e) => {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        });
+        
+        window.addEventListener("touchmove", (e) => {
+          const touchX = e.touches[0].clientX;
+          const touchY = e.touches[0].clientY;
+          
+          const diffX = touchStartX - touchX;
+          const diffY = touchStartY - touchY;
+          
+          targetScrollX += diffX * 2;
+          targetScrollY += diffY * 2;
+          
+          touchStartX = touchX;
+          touchStartY = touchY;
+        });
+
+        function animate() {
+          // Smooth scroll interpolation
+          currentScrollY += (targetScrollY - currentScrollY) * ease;
+          currentScrollX += (targetScrollX - currentScrollX) * ease;
+          
+          // Apply transform with both X and Y translation
+          // rotateY(-25deg) is our base perspective angle
+          // translateY scrolls vertical rows
+          // translateX scrolls horizontal columns (adjusted for the perspective offset)
+          
+          wall.style.transform = `rotateY(-25deg) rotateX(5deg) translateY(${-currentScrollY}px) translateX(calc(10% - ${currentScrollX}px))`;
+
+          requestAnimationFrame(animate);
+        }
+        // Filter Functionality
+        const filterBtns = document.querySelectorAll(".filter-btn");
+        const cards = document.querySelectorAll(".movie-card");
+
+        filterBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            // Update active state
+            filterBtns.forEach((b) => {
+              b.classList.remove("text-primary");
+              b.classList.add("opacity-60");
+            });
+            btn.classList.remove("opacity-60");
+            btn.classList.add("text-primary");
+
+            const filter = btn.getAttribute("data-filter");
+
+            // Simple random filtering for visual effect since we don't have real data categories in HTML
+            cards.forEach((card, index) => {
+              if (filter === "all") {
+                card.style.opacity = "1";
+                card.style.pointerEvents = "auto";
+              } else if (filter === "series") {
+                // Show even indexes
+                if (index % 2 === 0) {
+                  card.style.opacity = "1";
+                  card.style.pointerEvents = "auto";
+                } else {
+                  card.style.opacity = "0.1";
+                  card.style.pointerEvents = "none";
+                }
+              } else {
+                // show odd indexes
+                if (index % 2 !== 0) {
+                  card.style.opacity = "1";
+                  card.style.pointerEvents = "auto";
+                } else {
+                  card.style.opacity = "0.1";
+                  card.style.pointerEvents = "none";
+                }
+              }
+            });
+          });
+        });
+
+        // Bookmark Functionality
+        const bookmarkBtns = document.querySelectorAll(
+          "button span.material-symbols-outlined",
+        );
+        bookmarkBtns.forEach((icon) => {
+          if (icon.innerText === "bookmark") {
+            icon.parentElement.addEventListener("click", function (e) {
+              e.stopPropagation(); // prevent navigation
+              if (this.classList.contains("text-primary")) {
+                this.classList.remove("text-primary", "bg-primary/20");
+                this.classList.add("bg-white/10");
+                icon.innerText = "bookmark";
+              } else {
+                this.classList.add("text-primary", "bg-primary/20");
+                this.classList.remove("bg-white/10");
+                icon.innerText = "bookmark_added";
+              }
+            });
+          }
+        });
+
+        animate();
+      });
+    </script>
+  </body>
+</html>

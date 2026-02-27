@@ -1,0 +1,245 @@
+<!doctype html>
+<html class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Neo Genesis - Infinite 3D</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#7f06f9",
+              "background-light": "#f7f5f8",
+              "background-dark": "#0a0612",
+            },
+            fontFamily: {
+              display: ["Spline Sans", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Spline Sans", sans-serif;
+        background-color: #0a0612;
+      }
+      .backdrop-gradient {
+        background: linear-gradient(to top, #0a0612 10%, transparent 100%);
+      }
+      .mask-image {
+        mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+        -webkit-mask-image: linear-gradient(
+          to bottom,
+          black 50%,
+          transparent 100%
+        );
+      }
+    </style>
+  </head>
+  <body class="bg-background-dark text-white font-display min-h-screen">
+    <!-- Navigation -->
+    <header
+      class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-8 md:px-12 py-6 bg-gradient-to-b from-background-dark/90 to-transparent backdrop-blur-sm"
+    >
+      <div class="flex items-center gap-4">
+        <div
+          class="size-10 bg-primary rounded-lg flex items-center justify-center shadow-[0_0_20px_rgba(127,6,249,0.5)]"
+        >
+          <span class="material-symbols-outlined text-white text-3xl"
+            >all_inclusive</span
+          >
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tighter uppercase">
+          Infinite <span class="text-primary">3D</span>
+        </h1>
+      </div>
+      <nav
+        class="hidden md:flex items-center gap-8 text-sm font-medium tracking-widest uppercase opacity-80"
+      >
+        <a
+          href="index.html"
+          class="hover:text-primary transition-colors cursor-pointer hover:border-b-2 hover:border-primary/50 pb-1"
+          >Cinema</a
+        >
+        <a
+          href="collection.html"
+          class="hover:text-primary transition-colors cursor-pointer hover:border-b-2 hover:border-primary/50 pb-1"
+          >Collections</a
+        >
+        <a
+          href="#"
+          class="hover:text-primary transition-colors cursor-pointer hover:border-b-2 hover:border-primary/50 pb-1"
+          >Premium</a
+        >
+      </nav>
+      <div class="flex items-center gap-4 border-l border-white/10 pl-8">
+        <button
+          class="size-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-all text-white"
+        >
+          <span class="material-symbols-outlined text-xl">search</span>
+        </button>
+        <div
+          class="size-10 rounded-full bg-cover bg-center ring-2 ring-primary/50 ring-offset-2 ring-offset-background-dark cursor-pointer hover:ring-primary transition-all"
+          style="
+            background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuBtWKKxc3LzDIdwdMRnNWiCaYfZ3ja437X3xgqAYBoQG3tb2jThNXFWLE1FqOU0P2s65Ay4Mn5P7AL1ltPePZlSi7R9k8WiV35qKxXu0QQYVejNyAJZn3CgAQVNF0_LuQ3Yv8utCUzsWnfWBXJg4iii5J4g31XenJ2DyoqV-vu_XSQQVG08wd_yUYSjbLHoyG3Tbmvl3r3_m4Gw3cN1IeevyI2_na3Lgu64FnmLifYl8Nv-liocDDO9O_JqvsZ_sBuZF4rcIqOXlg&quot;);
+          "
+        ></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Top Section: Backdrop & Info -->
+      <div class="relative h-[80vh] w-full">
+        <!-- Background Image -->
+        <div
+          class="absolute inset-0 bg-cover bg-center mask-image"
+          style="
+            background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDv-RV-q586P9bUlHQ1SjvsJQrBtJYfX7xh-tKA0AfTklYSMKNxB_ELc2K_9VWiJ_xh7c1GTrBi8DmxW0bMNHetqlZCkqKPXNg40JMZn4LJc2Q_pGTDgYi0iXVVbJuPjYa2ooW64-qLW2xc95qMxCy6Nudr5DV2Kh8BVLv5EIMENVVgDVCENV90KB4wStN2Sx6x5nPmReuE507L5RhXJ9avspKeOw59p-SasbzRwcgSG1f48NnFkAhzQp_81KjA9JSKMuZZNWzFXg&quot;);
+          "
+        ></div>
+
+        <div class="absolute inset-0 backdrop-gradient z-10"></div>
+
+        <div
+          class="container mx-auto px-6 relative z-20 h-full flex items-end pb-20"
+        >
+          <div class="grid md:grid-cols-3 gap-12 w-full items-end">
+            <!-- Text Info -->
+            <div class="col-span-2">
+              <div class="flex items-center gap-4 mb-4">
+                <span
+                  class="px-2 py-1 bg-white/10 border border-white/20 rounded text-[10px] font-bold uppercase tracking-widest"
+                  >Sci-Fi</span
+                >
+                <span
+                  class="px-2 py-1 bg-white/10 border border-white/20 rounded text-[10px] font-bold uppercase tracking-widest"
+                  >2024</span
+                >
+                <div class="flex items-center gap-1 text-primary">
+                  <span class="material-symbols-outlined text-sm">star</span>
+                  <span class="text-xs font-bold">8.9</span>
+                </div>
+              </div>
+              <h1
+                class="text-6xl md:text-8xl font-black uppercase italic tracking-tighter mb-6 leading-none"
+              >
+                Neo <span class="text-primary">Genesis</span>
+              </h1>
+              <p class="text-lg opacity-70 max-w-2xl leading-relaxed mb-8">
+                In the year 2099, humanity rediscovers the ancient code of
+                existence beneath the ruins of Mars. As the boundaries between
+                reality and simulation blur, one pilot must choose between
+                saving the world or resetting it.
+              </p>
+
+              <div class="flex gap-4">
+                <button
+                  onclick="alert('Playing Movie: Neo Genesis')"
+                  class="bg-primary hover:bg-primary/80 text-white px-8 py-3 rounded-lg font-bold uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(127,6,249,0.4)] flex items-center gap-2"
+                >
+                  <span class="material-symbols-outlined">play_arrow</span>
+                  Watch Now
+                </button>
+                <button
+                  onclick="
+                    this.classList.toggle('text-primary');
+                    this.querySelector('span').innerText =
+                      this.classList.contains('text-primary') ? 'check' : 'add';
+                  "
+                  class="bg-white/10 hover:bg-white/20 border border-white/10 text-white px-8 py-3 rounded-lg font-bold uppercase tracking-widest transition-all flex items-center gap-2"
+                >
+                  <span class="material-symbols-outlined">add</span>
+                  Add to List
+                </button>
+              </div>
+            </div>
+
+            <!-- Sidebar / Stats -->
+            <div
+              class="hidden md:flex flex-col gap-6 p-6 bg-white/5 rounded-xl border border-white/10 backdrop-blur-md"
+            >
+              <div>
+                <span
+                  class="text-[10px] uppercase opacity-50 tracking-widest block mb-1"
+                  >Director</span
+                >
+                <p class="font-bold">Ridley Nolan</p>
+              </div>
+              <div>
+                <span
+                  class="text-[10px] uppercase opacity-50 tracking-widest block mb-1"
+                  >Cast</span
+                >
+                <div class="flex flex-wrap gap-2 text-sm opacity-80">
+                  <span>Keanu O'Brien</span>, <span>Zoe Saldana-Smith</span>,
+                  <span>Idris Hardy</span>
+                </div>
+              </div>
+              <div>
+                <span
+                  class="text-[10px] uppercase opacity-50 tracking-widest block mb-1"
+                  >Duration</span
+                >
+                <p class="font-bold">2h 14m</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Episodes / More Info Grid -->
+      <section class="container mx-auto px-6 py-12">
+        <h3
+          class="text-2xl font-bold uppercase mb-8 border-b border-white/10 pb-4"
+        >
+          More Like This
+        </h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <!-- Related 1 -->
+          <a href="#" class="group block">
+            <div
+              class="aspect-video bg-cover bg-center rounded-lg mb-3 opacity-60 group-hover:opacity-100 transition-all border border-transparent group-hover:border-primary/50"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuC7lHwwA6T0rp02NTYuWfrgUaEq4LrjheX7u5WgXjTKnKbPj8428N3pScfYyFsmBoB2-PI0SHhQLoFDHJ3-wSOqn7xfCm-RsY0MRh0UBXusY6UYkWSJ55vjJQgPf-Ne2X2BQlTHhl9D7zKma0zSH6ezeA08F3RtQD21yoqrXqOEI_oEAIcNABDSUugmHpisyT7Sq1TvnVZP24viXAFdPyliE2rGyI-XCiS2c25y2IF8Ja64VmlCMO4Qb9ha1sdEC51qK6wOiimG4g&quot;);
+              "
+            ></div>
+            <h4
+              class="font-bold uppercase text-sm group-hover:text-primary transition-colors"
+            >
+              Night Walker
+            </h4>
+            <span class="text-[10px] opacity-50">2023 • Action</span>
+          </a>
+          <!-- Related 2 -->
+          <a href="#" class="group block">
+            <div
+              class="aspect-video bg-cover bg-center rounded-lg mb-3 opacity-60 group-hover:opacity-100 transition-all border border-transparent group-hover:border-primary/50"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDQnpc33VPTBfWMcs6tVKP9bT0qZZYAl5bsJVlMr83AE7e0NjLR-4LlSCjZ57Q_Ezx8gu57mBUzm7N7C59C7Cmi9Z-_INLRZOZoBxQ5dfUuhbnWEUK9LR8bWlXcK1WaftIue12KrO5D97NPQ9maM7wNSIqpusJNRcJ93qPPY0egk3r3jceRYRmBPQ07pMne3iV40bKP9RxDiBK2gqrLlHE5emWBiK6v0UeO18ku222rD3kPVJX7iZdaI0oqZf02kvoKK2pc_WA7pg&quot;);
+              "
+            ></div>
+            <h4
+              class="font-bold uppercase text-sm group-hover:text-primary transition-colors"
+            >
+              Deep Space
+            </h4>
+            <span class="text-[10px] opacity-50">2024 • Horror</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
